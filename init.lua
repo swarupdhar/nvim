@@ -41,7 +41,7 @@ vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.guicursor = "n-v-c-i:block"
 vim.opt.showmode = false
-vim.cmd.colorscheme [[slate]]
+vim.cmd.colorscheme [[sorbet]]
 
 -- [[ Keymaps ]]
 vim.g.mapleader = " "
@@ -129,6 +129,7 @@ require "lazy".setup {
         {
             "nvim-treesitter/nvim-treesitter",
             build = ":TSUpdate",
+            branch = "master",
             opts = {
                 ensure_installed = {
                     "bash",
@@ -148,10 +149,6 @@ require "lazy".setup {
                     enable = true,
                 },
             },
-            config = function(_, opts)
-                require("nvim-treesitter.install").prefer_git = true
-                require("nvim-treesitter.configs").setup(opts)
-            end,
         },
         {
             "ibhagwan/fzf-lua",
