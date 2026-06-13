@@ -33,15 +33,14 @@ vim.opt.backspace = "indent,eol,start"
 vim.opt.autochdir = false
 vim.opt.iskeyword:append("-")
 vim.opt.path:append("**")
-vim.opt.selection = "exclusive"
 vim.opt.mouse = "a"
 vim.opt.modifiable = true
 vim.opt.encoding = "UTF-8"
 vim.opt.splitbelow = true
 vim.opt.splitright = true
-vim.opt.guicursor = "n-v-c-i:block"
 vim.opt.showmode = false
-vim.cmd.colorscheme [[sorbet]]
+vim.g.netrw_banner = 0
+
 
 -- [[ Keymaps ]]
 vim.g.mapleader = " "
@@ -68,6 +67,7 @@ vim.keymap.set("n", "<leader>`", [[<cmd>b#<cr>]], { desc = "Switch to previous b
 vim.keymap.set("n", "<leader>fe", [[<cmd>Explore<CR>]], { desc = "[F]ile [E]xplore" })
 vim.keymap.set("n", "<leader>fq", [[<cmd>q!<CR>]], { desc = "[F]orce [Q]uit" })
 
+
 -- [[ Auto commands ]]
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("YankHighlight", {}),
@@ -76,146 +76,112 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
--- [[ Plugins ]]
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-    local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-    local out = vim.fn.system {
-        "git",
-        "clone",
-        "--filter=blob:none",
-        "--branch=stable",
-        lazyrepo,
-        lazypath
-    }
-    if vim.v.shell_error ~= 0 then
-        vim.api.nvim_echo({
-            { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-            { out, "WarningMsg" },
-            { "\nPress any key to exit..." },
-        }, true, {})
-        vim.fn.getchar()
-        os.exit(1)
-    end
-end
-vim.opt.rtp:prepend(lazypath)
 
-require "lazy".setup {
-    spec = {
-        { "saghen/blink.cmp", version = "1.*", opts = { signature = { enabled = true }, }, },
-        { "numToStr/Comment.nvim", opts = {}, },
-        { "echasnovski/mini.statusline", version = "*", config = {}, },
-        { "lervag/vimtex", ft = "tex", },
-        {
-            "lewis6991/gitsigns.nvim",
-            opts = {
-                signs = {
-                    add = { text = "+" },
-                    change = { text = "~" },
-                    delete = { text = "_" },
-                    topdelete = { text = "‾" },
-                    changedelete = { text = "~" },
-                },
-            },
-        },
-        {
-            "folke/which-key.nvim",
-            event = "VeryLazy",
-            config = function()
-                local wk = require("which-key")
-                wk.setup {}
-            end,
-        },
-        {
-            "nvim-treesitter/nvim-treesitter",
-            build = ":TSUpdate",
-            branch = "master",
-            opts = {
-                ensure_installed = {
-                    "bash",
-                    "c",
-                    "html",
-                    "lua",
-                    "luadoc",
-                    "markdown",
-                    "vim",
-                    "vimdoc"
-                },
-                auto_install = false,
-                highlight = {
-                    enable = true,
-                },
-                indent = {
-                    enable = true,
-                },
-            },
-        },
-        {
-            "ibhagwan/fzf-lua",
-            dependencies = { "nvim-tree/nvim-web-devicons" },
-            opts = {},
-            keys = {
-                {
-                    "<leader>sf",
-                    function()
-                        require("fzf-lua").files { previewer = false, winopts = { width = 0.60 } }
-                    end,
-                    desc = "[S]earch [F]iles",
-                },
-                {
-                    "<leader>sb",
-                    function()
-                        require("fzf-lua").buffers { previewer = false }
-                    end,
-                    desc = "[S]earch [B]uffers",
-                },
-                {
-                    "<leader>sc",
-                    function()
-                        require("fzf-lua").files { previewer = false, cwd = "~/.config/nvim" }
-                    end,
-                    desc = "[S]earch [C]onfig"
-                },
-                {
-                    "<leader>sw",
-                    function()
-                        require("fzf-lua").grep_cword()
-                    end,
-                    desc = "[S]earch [W]ord",
-                },
-                {
-                    "<leader>s/",
-                    function()
-                        require("fzf-lua").grep_curbuf()
-                    end,
-                    desc = "[S]earch [/] in Current Buffer",
-                },
-                {
-                    "<leader>sg",
-                    function()
-                        require("fzf-lua").live_grep()
-                    end,
-                    desc = "[S]earch [G]rep",
-                },
-            },
-        },
-        {
-            "obsidian-nvim/obsidian.nvim",
-            version = "*",
-            lazy = true,
-            event = {
-                "BufReadPre " .. vim.fn.expand "~" .. "/notes/*.md",
-                "BufNewFile " .. vim.fn.expand "~" .. "/notes/*.md",
-            },
-            opts = {
-                workspaces = {
-                    {
-                        name = "notes",
-                        path = "~/notes",
-                    },
-                },
-            },
-        },
-    },
+-- [[ Plugins ]]
+vim.pack.add {
+    "https://github.com/bluz71/vim-moonfly-colors",
+    "https://github.com/nvim-treesitter/nvim-treesitter",
+    "https://github.com/neovim/nvim-lspconfig",
+    "https://github.com/mason-org/mason.nvim",
+    "https://github.com/lewis6991/gitsigns.nvim",
+    "https://github.com/nvim-mini/mini.statusline",
+    "https://github.com/nvim-mini/mini.comment",
+    "https://github.com/nvim-mini/mini.completion",
+    "https://github.com/nvim-mini/mini.extra",
+    "https://github.com/nvim-mini/mini.pick",
 }
 
+vim.cmd.colorscheme [[moonfly]]
+
+local treesitter = require("nvim-treesitter")
+
+local ensure_installed = {
+    "c", "lua", "markdown", "markdown_inline"
+}
+
+treesitter.install(ensure_installed)
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "*",
+	callback = function(args)
+		local buf = args.buf
+		local ft = vim.bo[buf].filetype
+
+		local lang = vim.treesitter.language.get_lang(ft)
+		if not lang then
+			return
+		end
+
+		local ok_add = pcall(vim.treesitter.language.add, lang)
+		if not ok_add then
+			return
+		end
+
+		pcall(vim.treesitter.start, buf, lang)
+	end,
+})
+
+require("gitsigns").setup()
+require("mini.statusline").setup()
+require("mini.comment").setup()
+require("mini.completion").setup { lsp_completion = { auto_setup = true } }
+local mini_extra = require("mini.extra")
+local mini_pick = require("mini.pick")
+
+mini_extra.setup()
+mini_pick.setup()
+
+vim.keymap.set("n", "<leader>ff", mini_pick.builtin.files, { desc = "File find" })
+vim.keymap.set(
+    "n",
+    "<leader>fg",
+    function ()
+        mini_pick.builtin.files { tool = "git" }
+    end, 
+    { desc = "File git" }
+)
+vim.keymap.set(
+    "n",
+    "<leader>sg",
+    mini_pick.builtin.grep_live,
+    { desc = "Search grep live" }
+)
+vim.keymap.set("n",
+    "<leader>sw",
+    function()
+        mini_pick.builtin.grep({ pattern = vim.fn.expand("<cword>") })
+    end,
+    { desc = "Search word" }
+)
+vim.keymap.set(
+    "n",
+    "<leader>sk",
+    function()
+        mini_extra.pickers.keymaps()
+    end,
+    { desc = 'Search keymaps' }
+)
+
+
+-- [[ LSP ]]
+require("mason").setup()
+
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+capabilities = vim.tbl_deep_extend("force", capabilities, require("mini.completion").get_lsp_capabilities())
+
+vim.lsp.config("*", { capabilities = capabilities })
+
+vim.lsp.config("lua_ls", {
+    settings = {
+        Lua = {
+            diagnostics = { globals = { "vim" } },
+        },
+    },
+})
+
+vim.lsp.enable({
+    "lua_ls",
+})
+
+vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
+vim.keymap.set("n", "<leader>gD", vim.diagnostic.open_float, { desc = "Show line diagnostics" })
