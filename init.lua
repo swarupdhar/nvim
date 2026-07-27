@@ -80,17 +80,16 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- [[ Plugins ]]
 vim.pack.add {
-    "https://github.com/bluz71/vim-moonfly-colors",
     "https://github.com/nvim-treesitter/nvim-treesitter",
     "https://github.com/neovim/nvim-lspconfig",
     "https://github.com/mason-org/mason.nvim",
     "https://github.com/lewis6991/gitsigns.nvim",
     "https://github.com/nvim-mini/mini.statusline",
     "https://github.com/nvim-mini/mini.comment",
+    "https://github.com/nvim-mini/mini.icons",
     "https://github.com/saghen/blink.lib",
     "https://github.com/saghen/blink.cmp",
     "https://github.com/ibhagwan/fzf-lua",
-    "https://github.com/nvim-mini/mini.icons",
 }
 
 local cmp = require('blink.cmp')
