@@ -40,6 +40,7 @@ vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.showmode = false
 vim.g.netrw_banner = 0
+vim.cmd.colorscheme [[retrobox]]
 
 
 -- [[ Keymaps ]]
@@ -86,12 +87,21 @@ vim.pack.add {
     "https://github.com/lewis6991/gitsigns.nvim",
     "https://github.com/nvim-mini/mini.statusline",
     "https://github.com/nvim-mini/mini.comment",
-    "https://github.com/nvim-mini/mini.completion",
-    "https://github.com/nvim-mini/mini.extra",
-    "https://github.com/nvim-mini/mini.pick",
+    "https://github.com/saghen/blink.lib",
+    "https://github.com/saghen/blink.cmp",
+    "https://github.com/ibhagwan/fzf-lua",
+    "https://github.com/nvim-mini/mini.icons",
 }
 
-vim.cmd.colorscheme [[moonfly]]
+local cmp = require('blink.cmp')
+cmp.build():pwait()
+cmp.setup({
+    completion = {
+        list = {
+            selection = { preselect = true, auto_insert = false }
+        }
+    }
+})
 
 local treesitter = require("nvim-treesitter")
 
@@ -122,54 +132,20 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 require("gitsigns").setup()
+require("mini.icons").setup()
 require("mini.statusline").setup()
 require("mini.comment").setup()
-require("mini.completion").setup { lsp_completion = { auto_setup = true } }
-local mini_extra = require("mini.extra")
-local mini_pick = require("mini.pick")
+local fzf_lua = require("fzf-lua")
 
-mini_extra.setup()
-mini_pick.setup()
-
-vim.keymap.set("n", "<leader>ff", mini_pick.builtin.files, { desc = "File find" })
-vim.keymap.set(
-    "n",
-    "<leader>fg",
-    function ()
-        mini_pick.builtin.files { tool = "git" }
-    end, 
-    { desc = "File git" }
-)
-vim.keymap.set(
-    "n",
-    "<leader>sg",
-    mini_pick.builtin.grep_live,
-    { desc = "Search grep live" }
-)
-vim.keymap.set("n",
-    "<leader>sw",
-    function()
-        mini_pick.builtin.grep({ pattern = vim.fn.expand("<cword>") })
-    end,
-    { desc = "Search word" }
-)
-vim.keymap.set(
-    "n",
-    "<leader>sk",
-    function()
-        mini_extra.pickers.keymaps()
-    end,
-    { desc = 'Search keymaps' }
-)
+vim.keymap.set("n", "<leader>ff", fzf_lua.files, { desc = "File find" })
+vim.keymap.set("n", "<leader>fg", fzf_lua.git_files, { desc = "File git" })
+vim.keymap.set("n", "<leader>sg", fzf_lua.live_grep, { desc = "Search grep" })
+vim.keymap.set("n", "<leader>sw", fzf_lua.grep_cword, { desc = "Search word" })
+vim.keymap.set("n", "<leader>/", fzf_lua.lgrep_curbuf, { desc = "Search grep current buffer"})
 
 
 -- [[ LSP ]]
 require("mason").setup()
-
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities = vim.tbl_deep_extend("force", capabilities, require("mini.completion").get_lsp_capabilities())
-
-vim.lsp.config("*", { capabilities = capabilities })
 
 vim.lsp.config("lua_ls", {
     settings = {
