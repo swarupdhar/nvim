@@ -87,19 +87,18 @@ vim.pack.add {
     "https://github.com/nvim-mini/mini.statusline",
     "https://github.com/nvim-mini/mini.comment",
     "https://github.com/nvim-mini/mini.icons",
-    "https://github.com/saghen/blink.lib",
-    "https://github.com/saghen/blink.cmp",
     "https://github.com/ibhagwan/fzf-lua",
+    { src = "https://github.com/saghen/blink.cmp", version = "v1" },
 }
 
-local cmp = require('blink.cmp')
-cmp.build():pwait()
-cmp.setup({
+local blink = require('blink.cmp')
+blink.setup({
     completion = {
         list = {
             selection = { preselect = true, auto_insert = false }
         }
-    }
+    },
+    fuzzy = { implementation = "prefer_rust_with_warning" },
 })
 
 local treesitter = require("nvim-treesitter")
