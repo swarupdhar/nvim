@@ -12,7 +12,7 @@ vim.opt.smartindent = true
 vim.opt.autoindent = true
 vim.opt.termguicolors = true
 vim.opt.signcolumn = "yes"
-vim.opt.colorcolumn = "80"
+vim.opt.colorcolumn = "80,100"
 vim.opt.cmdheight = 1
 vim.opt.completeopt = "menuone,noinsert,noselect"
 vim.opt.conceallevel = 0
@@ -67,6 +67,10 @@ vim.keymap.set("n", "j", [[v:count == 0 ? "gj" : "j"]], { expr = true, silent = 
 vim.keymap.set("n", "<leader>`", [[<cmd>b#<cr>]], { desc = "Switch to previous buffer" })
 vim.keymap.set("n", "<leader>fe", [[<cmd>Explore<CR>]], { desc = "[F]ile [E]xplore" })
 vim.keymap.set("n", "<leader>fq", [[<cmd>q!<CR>]], { desc = "[F]orce [Q]uit" })
+vim.keymap.set("n", "<leader>]", [[<cmd>tabnext<CR>]], { desc = "Next Tab" })
+vim.keymap.set("n", "<leader>[", [[<cmd>tabprevious<CR>]], { desc = "Previous Tab" })
+vim.keymap.set("n", "<leader>x", [[<cmd>q<CR>]], { desc = "Quit" })
+vim.keymap.set("n", "<leader>n", [[<cmd>tabnew<CR>]], { desc = "New Tab" })
 
 
 -- [[ Auto commands ]]
@@ -137,9 +141,9 @@ local fzf_lua = require("fzf-lua")
 
 vim.keymap.set("n", "<leader>ff", fzf_lua.files, { desc = "File find" })
 vim.keymap.set("n", "<leader>fg", fzf_lua.git_files, { desc = "File git" })
-vim.keymap.set("n", "<leader>sg", fzf_lua.live_grep, { desc = "Search grep" })
+vim.keymap.set("n", "<leader>sl", fzf_lua.live_grep, { desc = "Search grep live" })
 vim.keymap.set("n", "<leader>sw", fzf_lua.grep_cword, { desc = "Search word" })
-vim.keymap.set("n", "<leader>/", fzf_lua.lgrep_curbuf, { desc = "Search grep current buffer"})
+vim.keymap.set("n", "<leader>/", fzf_lua.grep_curbuf, { desc = "Search grep current buffer"})
 
 
 -- [[ LSP ]]
