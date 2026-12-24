@@ -40,7 +40,7 @@ vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.showmode = false
 vim.g.netrw_banner = 0
-vim.cmd.colorscheme [[retrobox]]
+vim.cmd.colorscheme [[lunaperche]]
 
 
 -- [[ Keymaps ]]
