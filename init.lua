@@ -13,7 +13,7 @@ vim.opt.autoindent = true
 vim.opt.termguicolors = true
 vim.opt.signcolumn = "yes"
 vim.opt.colorcolumn = "80,100"
-vim.opt.cmdheight = 1
+vim.opt.cmdheight = 0
 vim.opt.completeopt = "menuone,noinsert,noselect"
 vim.opt.conceallevel = 0
 vim.opt.concealcursor = ""
@@ -29,7 +29,6 @@ vim.opt.autoread = true
 vim.opt.autowrite = false
 vim.opt.hidden = true
 vim.opt.errorbells = false
-vim.opt.backspace = "indent,eol,start"
 vim.opt.autochdir = false
 vim.opt.iskeyword:append("-")
 vim.opt.path:append("**")
@@ -108,13 +107,7 @@ blink.setup({
 })
 
 local treesitter = require("nvim-treesitter")
-
-local ensure_installed = {
-    "c", "lua", "markdown", "markdown_inline"
-}
-
-treesitter.install(ensure_installed)
-
+treesitter.install({ "c", "lua", "markdown", "markdown_inline" })
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "*",
 	callback = function(args)
@@ -135,9 +128,35 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+local MiniStatus = require("mini.statusline")
+MiniStatus.setup({
+    content = {
+        active = function()
+            local mode, mode_hl = MiniStatus.section_mode({ trunc_width = 0 })
+            local git           = MiniStatus.section_git({ trunc_width = 40 })
+            local diff          = MiniStatus.section_diff({ trunc_width = 75 })
+            local diagnostics   = MiniStatus.section_diagnostics({ trunc_width = 75 })
+            local lsp           = MiniStatus.section_lsp({ trunc_width = 75 })
+            local filename      = MiniStatus.section_filename({ trunc_width = 140 })
+            local fileinfo      = MiniStatus.section_fileinfo({ trunc_width = 120 })
+            local location      = MiniStatus.section_location({ trunc_width = 75 })
+            local search        = MiniStatus.section_searchcount({ trunc_width = 75 })
+
+            return MiniStatus.combine_groups({
+                { hl = mode_hl,                  strings = { mode } },
+                { hl = 'MiniStatuslineDevinfo',  strings = { git, diff, diagnostics, lsp } },
+                '%<', -- Mark general truncate point
+                { hl = 'MiniStatuslineFilename', strings = { filename } },
+                '%=', -- End left alignment
+                { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
+                { hl = mode_hl,                  strings = { search, location } },
+            })
+        end
+    },
+})
+
 require("gitsigns").setup()
 require("mini.icons").setup()
-require("mini.statusline").setup()
 require("mini.comment").setup()
 local fzf_lua = require("fzf-lua")
 
@@ -145,7 +164,7 @@ vim.keymap.set("n", "<leader>ff", fzf_lua.files, { desc = "File find" })
 vim.keymap.set("n", "<leader>fg", fzf_lua.git_files, { desc = "File git" })
 vim.keymap.set("n", "<leader>sl", fzf_lua.live_grep, { desc = "Search grep live" })
 vim.keymap.set("n", "<leader>sw", fzf_lua.grep_cword, { desc = "Search word" })
-vim.keymap.set("n", "<leader>/", fzf_lua.grep_curbuf, { desc = "Search grep current buffer"})
+vim.keymap.set("n", "<leader>/",  fzf_lua.grep_curbuf, { desc = "Search grep current buffer"})
 
 
 -- [[ LSP ]]
